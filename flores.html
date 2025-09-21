@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ramo de Girasoles</title>
+<style>
+  body {
+    margin: 0;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 100vh;
+    overflow: hidden;
+    flex-direction: column;
+    font-family: Arial, sans-serif;
+  }
+  svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+  }
+  #mensaje {
+    position: absolute;
+    bottom: 50px;
+    width: 100%;
+    text-align: center;
+    font-size: 28px;
+    color: #FFD700;
+    opacity: 0;
+    transition: opacity 2s ease-in-out;
+  }
+  .petalo, .centro, .tallo {
+    opacity: 0;
+    transform-origin: center;
+    animation-fill-mode: forwards;
+  }
+  @keyframes aparecer {
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<svg id="escenario"></svg>
+<div id="mensaje">de parte de tu seguridad informática manito ♡</div>
+
+<script>
+const svg = document.getElementById("escenario");
+const ancho = window.innerWidth;
+const alto = window.innerHeight;
+
+// Configuración del ramo
+const flores = [];
+const cantidad = 7; // número de flores
+
+for(let i=0;i<cantidad;i++){
+  flores.push({
+    x: ancho*0.4 + (Math.random()-0.5)*200, // dispersión horizontal
+    y: alto*0.65 + (Math.random()-0.5)*80,  // dispersión vertical
+    size: 40 + Math.random()*50,
+    petalos: 10 + Math.floor(Math.random()*5)
+  });
+}
+
+let delay = 0;
+
+flores.forEach(f => {
+  // Tallo (convergente hacia base central)
+  const tallo = document.createElementNS("http://www.w3.org/2000/svg","line");
+  tallo.setAttribute("x1", f.x);
+  tallo.setAttribute("y1", f.y);
+  tallo.setAttribute("x2", ancho*0.5); // base del ramo
+  tallo.setAttribute("y2", alto*0.95);
+  tallo.setAttribute("stroke", "green");
+  tallo.setAttribute("stroke-width", 5);
+  tallo.setAttribute("class", "tallo");
+  tallo.style.animation = `aparecer 0.5s ${delay}s forwards`;
+  svg.appendChild(tallo);
+  delay += 0.3;
+
+  // Pétalos
+  for(let j=0;j<f.petalos;j++){
+    const angle = (2*Math.PI/f.petalos)*j;
+    const px = f.x + Math.cos(angle)*f.size;
+    const py = f.y + Math.sin(angle)*f.size*0.8;
+    const petalo = document.createElementNS("http://www.w3.org/2000/svg","ellipse");
+    petalo.setAttribute("cx", px);
+    petalo.setAttribute("cy", py);
+    petalo.setAttribute("rx", f.size/2);
+    petalo.setAttribute("ry", f.size/3);
+    petalo.setAttribute("fill","#FFD700");
+    petalo.setAttribute("class","petalo");
+    petalo.style.animation = `aparecer 0.5s ${delay}s forwards`;
+    svg.appendChild(petalo);
+    delay += 0.15;
+  }
+
+  // Centro marrón
+  const centro = document.createElementNS("http://www.w3.org/2000/svg","circle");
+  centro.setAttribute("cx", f.x);
+  centro.setAttribute("cy", f.y);
+  centro.setAttribute("r", f.size/2.2);
+  centro.setAttribute("fill","#8B4513");
+  centro.setAttribute("class","centro");
+  centro.style.animation = `aparecer 0.5s ${delay}s forwards`;
+  svg.appendChild(centro);
+  delay += 0.4;
+});
+
+// Mostrar mensaje al final
+setTimeout(()=>{
+  document.getElementById("mensaje").style.opacity = 1;
+}, delay*1000 + 500);
+</script>
+</body>
+</html>
